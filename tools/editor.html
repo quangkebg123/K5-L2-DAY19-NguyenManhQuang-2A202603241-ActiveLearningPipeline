@@ -84,6 +84,7 @@ p{margin:.5rem 0}
         <label class="field">x phải <input id="x2" type="number" step="any"></label>
         <label class="field">y dưới <input id="y2" type="number" step="any"></label>
       </div>
+      <p id="boxHeight" class="hint">Chiều cao box: —</p>
       <div class="actions">
         <button id="apply" type="button">Áp dụng tọa độ</button>
         <button id="remove" type="button">Xóa box</button>
@@ -304,6 +305,14 @@ function setZoom(target, sx = width / 2, sy = height / 2) {
   paint();
 }
 
+function updateBoxHeight() {
+  const top = el("y1").value, bottom = el("y2").value;
+  const boxHeight = Number(bottom) - Number(top);
+  el("boxHeight").textContent = top !== "" && bottom !== "" &&
+    Number.isFinite(boxHeight) && boxHeight > 0 ?
+    "Chiều cao box: " + boxHeight + " px" : "Chiều cao box: —";
+}
+
 function choose(index) {
   selected = index;
   const box = frame.boxes[index];
@@ -317,6 +326,7 @@ function choose(index) {
     el(key).value = box ? box[key] : "";
     el(key).disabled = !box;
   });
+  updateBoxHeight();
   el("remove").disabled = !box || !visible;
   el("apply").disabled = !box;
   el("undo").disabled = !history.length;
@@ -650,6 +660,7 @@ function bindControls() {
     choose(Number(el("boxes").value));
     canvas.focus({preventScroll: true});
   };
+  ["y1", "y2"].forEach(key => { el(key).oninput = updateBoxHeight; });
   el("reviewed").onchange = () => {
     frame.reviewed = el("reviewed").checked;
     reviewStatus();
